@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar" android:layout_width="match_parent" android:layout_height="wrap_content"
+        app:title="Add expense" app:navigationIcon="@drawable/ic_back"/>
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="20dp">
+            <com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="What was it for?">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textCapSentences"/>
+            </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:hint="Amount">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/amount" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="numberDecimal"/>
+            </com.google.android.material.textfield.TextInputLayout>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="Paid by" android:textStyle="bold"/>
+            <Spinner android:id="@+id/payer" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Date" android:textStyle="bold"/>
+            <Button android:id="@+id/date" android:layout_width="wrap_content" android:layout_height="wrap_content" style="@style/Widget.Material3.Button.OutlinedButton"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Category" android:textStyle="bold"/>
+            <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:scrollbars="none">
+                <com.google.android.material.chip.ChipGroup android:id="@+id/categories"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content" app:singleLine="true" app:singleSelection="true"/>
+            </HorizontalScrollView>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Split" android:textStyle="bold"/>
+            <RadioGroup android:id="@+id/split_mode" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                <RadioButton android:id="@+id/mode_equal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Equal" android:checked="true"/>
+                <RadioButton android:id="@+id/mode_exact" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Exact" android:layout_marginStart="16dp"/>
+                <RadioButton android:id="@+id/mode_shares" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Shares" android:layout_marginStart="16dp"/>
+            </RadioGroup>
+            <LinearLayout android:id="@+id/split_rows" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"/>
+            <TextView android:id="@+id/split_hint" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textSize="13sp" android:textColor="?attr/colorOnSurfaceVariant"/>
+        </LinearLayout>
+    </ScrollView>
+    <Button android:id="@+id/save" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_margin="16dp" android:text="Save expense" android:minHeight="56dp"/>
+</LinearLayout>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="4dp">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Who paid back"/>
+    <Spinner android:id="@+id/from" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp"/>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="To whom"/>
+    <Spinner android:id="@+id/to" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp"/>
+    <com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:hint="Amount">
+        <com.google.android.material.textfield.TextInputEditText android:id="@+id/amount" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="numberDecimal"/>
+    </com.google.android.material.textfield.TextInputLayout>
+</LinearLayout>

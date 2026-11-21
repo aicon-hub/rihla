@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_orange">#FF6B2C</color>
+    <color name="brand_orange2">#FFA25E</color>
+    <color name="accent_teal">#2BB5A0</color>
+    <color name="accent_blue">#5B8DEF</color>
+    <color name="accent_green">#63B85C</color>
+    <color name="accent_rose">#E75C7C</color>
+    <color name="accent_sand">#C99241</color>
+    <color name="ic_launcher_background">#14100C</color>
+    <color name="pos_green">#4CAF6D</color>
+    <color name="neg_red">#E26D5A</color>
+</resources>

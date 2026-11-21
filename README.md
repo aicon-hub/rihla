@@ -1,0 +1,26 @@
+# Rihla by AiCoN
+
+![Rihla](readme-assets/banner.png)
+
+**Rihla** (Arabic for "a journey") is a free, open-source Android app for tracking trip expenses and splitting them fairly among friends.
+
+## Features
+
+- **Trips** — one place per trip: members, expenses, settlements.
+- **Fair splits** — split every expense equally, by exact amounts, or by weighted shares (someone who skipped the activity doesn't pay for it).
+- **Balances and settle up** — see who owes whom at a glance, with the fewest payments needed to settle everyone.
+- **Fully customizable** — light, dark, and AMOLED-black themes, accent colours, or Material You. An AiCoN hallmark.
+- **Private by design** — everything stays on your device. No account, no server, no ads, no trackers.
+- **Riba-free by design** — no interest, no lending features, nothing that conflicts with Islamic ethics.
+
+## Download
+
+APKs are published as [GitHub releases](https://github.com/aicon-hub/rihla/releases). Download the latest APK and install it on your phone.
+
+## Status
+
+Early test builds. Expect rough edges — feedback welcome via GitHub Issues.
+
+## License
+
+GPL-3.0. See [LICENSE](LICENSE).

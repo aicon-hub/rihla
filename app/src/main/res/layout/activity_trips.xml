@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar" android:layout_width="match_parent" android:layout_height="wrap_content"
+        app:title="Rihla" app:titleTextAppearance="@style/Text.RihlaWordmark"/>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recycler" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:padding="16dp" android:clipToPadding="false"/>
+        <TextView android:id="@+id/empty" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="center" android:gravity="center" android:visibility="gone"
+            android:textSize="16sp" android:textColor="?attr/colorOnSurfaceVariant"
+            android:text="No trips yet.\nTap + to start your first rihla."/>
+    </FrameLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/fab" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end" android:layout_margin="20dp"
+            android:src="@drawable/ic_add" app:backgroundTint="?attr/colorPrimary"
+            app:tint="#FFFFFF" android:contentDescription="New trip"/>
+    </FrameLayout>
+</LinearLayout>

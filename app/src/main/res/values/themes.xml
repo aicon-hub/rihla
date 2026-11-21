@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Rihla" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/brand_orange</item>
+        <item name="colorSecondary">@color/brand_orange2</item>
+        <item name="android:statusBarColor">?attr/colorSurface</item>
+        <item name="android:navigationBarColor">?attr/colorSurface</item>
+    </style>
+    <style name="Theme.Rihla.Black" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/brand_orange</item>
+        <item name="colorSecondary">@color/brand_orange2</item>
+        <item name="android:colorBackground">#000000</item>
+        <item name="colorSurface">#000000</item>
+        <item name="colorSurfaceContainer">#101010</item>
+        <item name="colorSurfaceContainerHigh">#161616</item>
+        <item name="android:statusBarColor">#000000</item>
+        <item name="android:navigationBarColor">#000000</item>
+    </style>
+    <style name="ThemeOverlay.Rihla.Teal" parent="">
+        <item name="colorPrimary">@color/accent_teal</item>
+        <item name="colorSecondary">@color/accent_teal</item>
+    </style>
+    <style name="ThemeOverlay.Rihla.Blue" parent="">
+        <item name="colorPrimary">@color/accent_blue</item>
+        <item name="colorSecondary">@color/accent_blue</item>
+    </style>
+    <style name="ThemeOverlay.Rihla.Green" parent="">
+        <item name="colorPrimary">@color/accent_green</item>
+        <item name="colorSecondary">@color/accent_green</item>
+    </style>
+    <style name="ThemeOverlay.Rihla.Rose" parent="">
+        <item name="colorPrimary">@color/accent_rose</item>
+        <item name="colorSecondary">@color/accent_rose</item>
+    </style>
+    <style name="ThemeOverlay.Rihla.Sand" parent="">
+        <item name="colorPrimary">@color/accent_sand</item>
+        <item name="colorSecondary">@color/accent_sand</item>
+    </style>
+    <style name="Text.RihlaWordmark" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">@font/clash_semibold</item>
+        <item name="android:textSize">25sp</item>
+    </style>
+</resources>

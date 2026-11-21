@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar" android:layout_width="match_parent" android:layout_height="wrap_content"
+        app:navigationIcon="@drawable/ic_back"/>
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:orientation="vertical" android:gravity="center_horizontal"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="24dp">
+            <ImageView android:id="@+id/logo" android:layout_width="120dp" android:layout_height="120dp"
+                android:layout_marginTop="24dp" android:src="@drawable/ic_launcher_foreground" android:background="@color/ic_launcher_background" android:padding="20dp"/>
+            <TextView android:id="@+id/wordmark" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Rihla" android:textSize="42sp" android:fontFamily="@font/clash_semibold" android:textColor="?attr/colorOnSurface"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Trips together. Split fair." android:textSize="15sp" android:textColor="?attr/colorOnSurfaceVariant"/>
+            <TextView android:id="@+id/version" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="16dp" android:textSize="13sp" android:textColor="?attr/colorOnSurfaceVariant"/>
+            <TextView android:id="@+id/about_text" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="24dp" android:textSize="14sp" android:lineSpacingMultiplier="1.5" android:textColor="?attr/colorOnSurface"/>
+            <TextView android:id="@+id/link" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="24dp" android:textSize="14sp" android:textColor="?attr/colorPrimary" android:autoLink="web"/>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
