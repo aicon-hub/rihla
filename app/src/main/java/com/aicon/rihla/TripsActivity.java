@@ -58,23 +58,45 @@ public class TripsActivity extends AppCompatActivity {
         empty.setVisibility(Store.get(this).trips().isEmpty() ? View.VISIBLE : View.GONE);
     }
 
+    private long startDate, endDate;
+
     private void showNewTripDialog() {
         View v = LayoutInflater.from(this).inflate(R.layout.dialog_trip, null);
         TextInputEditText name = v.findViewById(R.id.name);
+        TextInputEditText destination = v.findViewById(R.id.destination);
         TextInputEditText currency = v.findViewById(R.id.currency);
+        android.widget.Button startBtn = v.findViewById(R.id.start_date);
+        android.widget.Button endBtn = v.findViewById(R.id.end_date);
         currency.setText(UiStyle.defaultCurrency(this));
+        startDate = 0; endDate = 0;
+        startBtn.setOnClickListener(b -> pickDate(startBtn, true));
+        endBtn.setOnClickListener(b -> pickDate(endBtn, false));
         new AlertDialog.Builder(this)
                 .setTitle("New trip")
                 .setView(v)
                 .setPositiveButton("Create", (d, w) -> {
                     String n = name.getText() == null ? "" : name.getText().toString().trim();
                     if (n.isEmpty()) { Toast.makeText(this, "Give the trip a name", Toast.LENGTH_SHORT).show(); return; }
+                    String dest = destination.getText() == null ? "" : destination.getText().toString().trim();
                     String c = currency.getText() == null ? "INR" : currency.getText().toString().trim();
-                    Model.Trip t = Store.get(this).newTrip(n, c);
+                    Model.Trip t = Store.get(this).newTrip(n, dest, c);
+                    t.startDate = startDate;
+                    t.endDate = endDate;
+                    Store.get(this).save();
                     startActivity(new Intent(this, TripActivity.class).putExtra("trip", t.id));
                 })
                 .setNegativeButton("Cancel", null)
                 .show();
+    }
+
+    private void pickDate(android.widget.Button btn, boolean isStart) {
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        new android.app.DatePickerDialog(this, (dp, y, m, d) -> {
+            java.util.Calendar nc = java.util.Calendar.getInstance();
+            nc.set(y, m, d, 12, 0);
+            if (isStart) startDate = nc.getTimeInMillis(); else endDate = nc.getTimeInMillis();
+            btn.setText(android.text.format.DateFormat.format("d MMM", nc.getTimeInMillis()));
+        }, c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH), c.get(java.util.Calendar.DAY_OF_MONTH)).show();
     }
 
     class Adapter extends RecyclerView.Adapter<Adapter.VH> {
@@ -89,7 +111,12 @@ public class TripsActivity extends AppCompatActivity {
             List<Model.Trip> trips = Store.get(TripsActivity.this).trips();
             Model.Trip t = trips.get(pos);
             h.name.setText(t.name);
-            h.subtitle.setText(t.members.size() + " members · " + t.expenses.size() + " expenses · "
+            String where = t.destination.isEmpty() ? "" : t.destination + " · ";
+            String when = t.startDate > 0
+                    ? android.text.format.DateFormat.format("d MMM", t.startDate)
+                        + (t.endDate > 0 ? " - " + android.text.format.DateFormat.format("d MMM", t.endDate) : "") + " · "
+                    : "";
+            h.subtitle.setText(where + when + t.members.size() + " members · " + t.expenses.size() + " expenses · "
                     + Money.fmt(t.currency, t.totalSpent()));
             h.itemView.setOnClickListener(v ->
                     startActivity(new Intent(TripsActivity.this, TripActivity.class).putExtra("trip", t.id)));

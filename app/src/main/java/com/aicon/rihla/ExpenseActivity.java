@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Locale;
 
 public class ExpenseActivity extends AppCompatActivity {
-    private static final String[] CATS = {"Food", "Travel", "Stay", "Fuel", "Tickets", "Shopping", "Other"};
+    private static final String[] CATS = {"Transport", "Stay", "Food", "Fuel", "Tickets", "Activities", "Shopping", "Other"};
     private Model.Trip trip;
     private long date = System.currentTimeMillis();
     private final List<Row> rows = new ArrayList<>();

@@ -31,9 +31,11 @@ public class TripActivity extends AppCompatActivity {
     private Model.Trip trip;
     private RecyclerView recyclerExpenses, recyclerMembers;
     private LinearLayout balancesContainer;
-    private View balancesView;
+    private View balancesView, destinationView;
     private TextView empty;
     private int tab = R.id.nav_expenses;
+    private org.osmdroid.views.MapView map;
+    private boolean destLoaded = false;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -46,6 +48,12 @@ public class TripActivity extends AppCompatActivity {
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setTitle(trip.name);
+        String sub = trip.destination.isEmpty() ? "" : trip.destination;
+        if (trip.startDate > 0) {
+            sub += (sub.isEmpty() ? "" : " · ") + DateFormat.format("d MMM", trip.startDate)
+                    + (trip.endDate > 0 ? " - " + DateFormat.format("d MMM", trip.endDate) : "");
+        }
+        if (!sub.isEmpty()) toolbar.setSubtitle(sub);
         toolbar.setNavigationOnClickListener(v -> finish());
 
         recyclerExpenses = findViewById(R.id.recycler_expenses);
@@ -53,6 +61,14 @@ public class TripActivity extends AppCompatActivity {
         balancesView = findViewById(R.id.balances_view);
         balancesContainer = findViewById(R.id.balances_container);
         empty = findViewById(R.id.empty);
+        destinationView = findViewById(R.id.destination_view);
+        map = findViewById(R.id.map);
+
+        org.osmdroid.config.Configuration.getInstance().setUserAgentValue("Rihla/0.2 (com.aicon.rihla)");
+        org.osmdroid.config.Configuration.getInstance().setOsmdroidBasePath(new java.io.File(getFilesDir(), "osmdroid"));
+        org.osmdroid.config.Configuration.getInstance().setOsmdroidTileCache(new java.io.File(getFilesDir(), "osmdroid/tiles"));
+        map.setTileSource(org.osmdroid.tileprovider.tilesource.TileSourceFactory.MAPNIK);
+        map.setMultiTouchControls(true);
 
         recyclerExpenses.setLayoutManager(new LinearLayoutManager(this));
         recyclerMembers.setLayoutManager(new LinearLayoutManager(this));
@@ -72,6 +88,8 @@ public class TripActivity extends AppCompatActivity {
                 startActivity(new Intent(this, ExpenseActivity.class).putExtra("trip", trip.id));
             } else if (tab == R.id.nav_members) {
                 showAddMemberDialog();
+            } else if (tab == R.id.nav_destination) {
+                Toast.makeText(this, "Set the destination when creating the trip", Toast.LENGTH_SHORT).show();
             } else {
                 showSettleDialog(null, null, 0);
             }
@@ -82,7 +100,14 @@ public class TripActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        map.onResume();
         refresh();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        map.onPause();
     }
 
     private void refresh() {
@@ -95,7 +120,9 @@ public class TripActivity extends AppCompatActivity {
     private void showTab() {
         recyclerExpenses.setVisibility(tab == R.id.nav_expenses ? View.VISIBLE : View.GONE);
         balancesView.setVisibility(tab == R.id.nav_balances ? View.VISIBLE : View.GONE);
+        destinationView.setVisibility(tab == R.id.nav_destination ? View.VISIBLE : View.GONE);
         recyclerMembers.setVisibility(tab == R.id.nav_members ? View.VISIBLE : View.GONE);
+        if (tab == R.id.nav_destination) { empty.setVisibility(View.GONE); buildDestination(); return; }
         if (tab == R.id.nav_expenses) {
             empty.setText("No expenses yet.\nTap + to add one.");
             empty.setVisibility(trip.expenses.isEmpty() ? View.VISIBLE : View.GONE);
@@ -113,6 +140,32 @@ public class TripActivity extends AppCompatActivity {
     private void buildBalances() {
         balancesContainer.removeAllViews();
         Map<String, Long> net = Store.netBalances(trip);
+
+        // trip spend summary
+        balancesContainer.addView(section("Trip summary"));
+        long total = trip.totalSpent();
+        long first = 0, last = 0;
+        for (Model.Expense e : trip.expenses) {
+            if (first == 0 || e.date < first) first = e.date;
+            if (e.date > last) last = e.date;
+        }
+        long spanStart = trip.startDate > 0 ? trip.startDate : first;
+        long spanEnd = trip.endDate > 0 ? trip.endDate : last;
+        int days = (spanStart > 0 && spanEnd >= spanStart)
+                ? (int) ((spanEnd - spanStart) / 86400000L) + 1 : 0;
+        String totalLine = "Total spent: " + Money.fmt(trip.currency, total);
+        if (days > 0) totalLine += "  ·  " + days + (days == 1 ? " day" : " days")
+                + "  ·  " + Money.fmt(trip.currency, total / days) + "/day";
+        balancesContainer.addView(note(totalLine));
+        if (total > 0) {
+            java.util.Map<String, Long> byCat = new java.util.LinkedHashMap<>();
+            for (Model.Expense e : trip.expenses)
+                byCat.put(e.category, byCat.getOrDefault(e.category, 0L) + e.cents);
+            java.util.List<java.util.Map.Entry<String, Long>> cats = new java.util.ArrayList<>(byCat.entrySet());
+            cats.sort((a, b) -> Long.compare(b.getValue(), a.getValue()));
+            for (java.util.Map.Entry<String, Long> en : cats)
+                balancesContainer.addView(row(en.getKey(), Money.fmt(trip.currency, en.getValue()), 0));
+        }
 
         TextView head = section("Balances");
         balancesContainer.addView(head);
@@ -201,6 +254,63 @@ public class TripActivity extends AppCompatActivity {
         android.util.TypedValue tv = new android.util.TypedValue();
         getTheme().resolveAttribute(com.google.android.material.R.attr.colorOnSurfaceVariant, tv, true);
         return tv.data;
+    }
+
+    // ---------- destination tab ----------
+
+    private void buildDestination() {
+        if (destLoaded) return;
+        destLoaded = true;
+        TextView hint = findViewById(R.id.map_hint);
+        if (trip.destination.isEmpty()) {
+            hint.setText("No destination set for this trip.");
+            hint.setVisibility(View.VISIBLE);
+            return;
+        }
+        if (trip.lat != 0 || trip.lon != 0) {
+            showOnMap(trip.lat, trip.lon, trip.geoName.isEmpty() ? trip.destination : trip.geoName);
+        } else {
+            hint.setText("Finding " + trip.destination + "...");
+            hint.setVisibility(View.VISIBLE);
+            Geo.geocode(this, trip, (lat, lon, name) -> runOnUiThread(() -> {
+                hint.setVisibility(View.GONE);
+                if (name == null) {
+                    hint.setText("Could not find " + trip.destination + " on the map. Check spelling, or try once you are online.");
+                    hint.setVisibility(View.VISIBLE);
+                } else {
+                    showOnMap(lat, lon, name);
+                }
+            }));
+        }
+        Geo.destinationInfo(this, trip, info -> runOnUiThread(() -> {
+            TextView title = findViewById(R.id.dest_title);
+            TextView body = findViewById(R.id.dest_info);
+            android.widget.ImageView cover = findViewById(R.id.cover);
+            if (info.title.isEmpty() && info.extract.isEmpty()) {
+                title.setText(trip.destination);
+                body.setText("No info cached yet. Connect to the internet once and Rihla keeps the destination info offline.");
+            } else {
+                title.setText(info.title);
+                body.setText(info.extract);
+            }
+            if (info.image != null && info.image.exists()) {
+                cover.setImageBitmap(android.graphics.BitmapFactory.decodeFile(info.image.getAbsolutePath()));
+                cover.setVisibility(View.VISIBLE);
+            }
+        }));
+    }
+
+    private void showOnMap(double lat, double lon, String label) {
+        org.osmdroid.util.GeoPoint p = new org.osmdroid.util.GeoPoint(lat, lon);
+        map.getController().setZoom(11.0);
+        map.getController().setCenter(p);
+        org.osmdroid.views.overlay.Marker m = new org.osmdroid.views.overlay.Marker(map);
+        m.setPosition(p);
+        m.setAnchor(org.osmdroid.views.overlay.Marker.ANCHOR_CENTER, org.osmdroid.views.overlay.Marker.ANCHOR_BOTTOM);
+        m.setTitle(label);
+        map.getOverlays().clear();
+        map.getOverlays().add(m);
+        map.invalidate();
     }
 
     // ---------- dialogs ----------

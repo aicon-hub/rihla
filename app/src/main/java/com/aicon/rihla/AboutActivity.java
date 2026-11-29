@@ -21,7 +21,8 @@ public class AboutActivity extends AppCompatActivity {
 
         ((TextView) findViewById(R.id.version)).setText("v" + BuildConfig.VERSION_NAME + " · by AiCoN");
         ((TextView) findViewById(R.id.about_text)).setText(
-                "Rihla keeps trip expenses and splits them fairly among friends.\n\n" +
+                "Rihla tracks travel expenses on your trips and splits them fairly among friends. Travel only, on purpose.\n\n" +
+                "• Trips with destination and dates, travel categories (transport, stay, food, fuel, tickets, activities).\n" +
                 "• Everything stays on your device. No account, no server, no ads, no trackers.\n" +
                 "• Split equally, by exact amounts, or by shares.\n" +
                 "• Settle up with the fewest payments.\n" +

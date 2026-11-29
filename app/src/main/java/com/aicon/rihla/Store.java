@@ -39,10 +39,11 @@ public class Store {
         return null;
     }
 
-    public Model.Trip newTrip(String name, String currency) {
+    public Model.Trip newTrip(String name, String destination, String currency) {
         Model.Trip t = new Model.Trip();
         t.id = UUID.randomUUID().toString();
         t.name = name;
+        t.destination = destination == null ? "" : destination;
         t.currency = currency == null || currency.isEmpty() ? "INR" : currency.toUpperCase();
         t.createdAt = System.currentTimeMillis();
         trips.add(t);
@@ -113,7 +114,10 @@ public class Store {
             JSONArray arr = new JSONArray();
             for (Model.Trip t : trips) {
                 JSONObject o = new JSONObject();
-                o.put("id", t.id); o.put("name", t.name); o.put("currency", t.currency); o.put("createdAt", t.createdAt);
+                o.put("id", t.id); o.put("name", t.name); o.put("destination", t.destination);
+                o.put("currency", t.currency); o.put("createdAt", t.createdAt);
+                o.put("startDate", t.startDate); o.put("endDate", t.endDate);
+                o.put("lat", t.lat); o.put("lon", t.lon); o.put("geoName", t.geoName);
                 JSONArray ms = new JSONArray();
                 for (Model.Member m : t.members) ms.put(new JSONObject().put("id", m.id).put("name", m.name));
                 o.put("members", ms);
@@ -158,7 +162,10 @@ public class Store {
                 JSONObject o = arr.getJSONObject(i);
                 Model.Trip t = new Model.Trip();
                 t.id = o.getString("id"); t.name = o.getString("name");
+                t.destination = o.optString("destination", "");
                 t.currency = o.optString("currency", "INR"); t.createdAt = o.optLong("createdAt");
+                t.startDate = o.optLong("startDate"); t.endDate = o.optLong("endDate");
+                t.lat = o.optDouble("lat"); t.lon = o.optDouble("lon"); t.geoName = o.optString("geoName", "");
                 JSONArray ms = o.optJSONArray("members");
                 if (ms != null) for (int k = 0; k < ms.length(); k++) {
                     JSONObject mo = ms.getJSONObject(k);
@@ -193,7 +200,9 @@ public class Store {
 
     /** Demo data so the app can be explored without entering anything. */
     public void loadDemoTrip() {
-        Model.Trip t = newTrip("Goa weekend", "INR");
+        Model.Trip t = newTrip("Goa weekend", "Goa", "INR");
+        t.startDate = System.currentTimeMillis() - 2L * 86400000L;
+        t.endDate = System.currentTimeMillis() + 86400000L;
         Model.Member salman = new Model.Member(uid(), "Salman");
         Model.Member ameen = new Model.Member(uid(), "Ameen");
         Model.Member farsin = new Model.Member(uid(), "Farsin");

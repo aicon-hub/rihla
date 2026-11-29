@@ -37,8 +37,14 @@ public class Model {
     public static class Trip {
         public String id;
         public String name;
+        public String destination = "";
         public String currency;
         public long createdAt;
+        public long startDate;
+        public long endDate;
+        public double lat;
+        public double lon;
+        public String geoName = "";
         public List<Member> members = new ArrayList<>();
         public List<Expense> expenses = new ArrayList<>();
         public List<Settlement> settlements = new ArrayList<>();

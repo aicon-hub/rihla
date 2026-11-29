@@ -2,7 +2,7 @@
 
 ![Rihla](readme-assets/banner.png)
 
-**Rihla** (Arabic for "a journey") is a free, open-source Android app for tracking trip expenses and splitting them fairly among friends.
+**Rihla** (Arabic for "a journey") is a free, open-source Android app for tracking travel expenses on trips and splitting them fairly among friends. Travel only, on purpose: not a general expense tracker.
 
 ## Features
 
