@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="ThemeOverlay.Rihla.Palette.MidnightEmerald" parent="">
+        <item name="colorPrimary">#5EBE97</item>
+        <item name="colorOnPrimary">#071D16</item>
+        <item name="colorPrimaryContainer">#174D38</item>
+        <item name="colorOnPrimaryContainer">#D6F7E8</item>
+        <item name="colorSecondary">#2E7D5B</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSecondaryContainer">#0E3B2E</item>
+        <item name="colorOnSecondaryContainer">#D6F7E8</item>
+    </style>
+    <style name="ThemeOverlay.Rihla.Palette.SunsetCoral" parent="">
+        <item name="colorPrimary">#FFB29D</item>
+        <item name="colorOnPrimary">#351016</item>
+        <item name="colorPrimaryContainer">#E25454</item>
+        <item name="colorOnPrimaryContainer">#FFE5DE</item>
+        <item name="colorSecondary">#FF806A</item>
+        <item name="colorOnSecondary">#351016</item>
+        <item name="colorSecondaryContainer">#A52E36</item>
+        <item name="colorOnSecondaryContainer">#FFE5DE</item>
+    </style>
+    <style name="ThemeOverlay.Rihla.Palette.ArcticIce" parent="">
+        <item name="colorPrimary">#A9E4F7</item>
+        <item name="colorOnPrimary">#0B2A3D</item>
+        <item name="colorPrimaryContainer">#1E7EA0</item>
+        <item name="colorOnPrimaryContainer">#E6F8FF</item>
+        <item name="colorSecondary">#4DB6D6</item>
+        <item name="colorOnSecondary">#0B2A3D</item>
+        <item name="colorSecondaryContainer">#104E6F</item>
+        <item name="colorOnSecondaryContainer">#E6F8FF</item>
+    </style>
+    <style name="ThemeOverlay.Rihla.Palette.RoyalSapphire" parent="">
+        <item name="colorPrimary">#7DB2FF</item>
+        <item name="colorOnPrimary">#091747</item>
+        <item name="colorPrimaryContainer">#1746A2</item>
+        <item name="colorOnPrimaryContainer">#E6F0FF</item>
+        <item name="colorSecondary">#3B82F6</item>
+        <item name="colorOnSecondary">#091747</item>
+        <item name="colorSecondaryContainer">#0D2C8E</item>
+        <item name="colorOnSecondaryContainer">#E6F0FF</item>
+    </style>
+    <style name="ThemeOverlay.Rihla.Palette.ChampagneGold" parent="">
+        <item name="colorPrimary">#F2D7A4</item>
+        <item name="colorOnPrimary">#2E1A05</item>
+        <item name="colorPrimaryContainer">#A66B2E</item>
+        <item name="colorOnPrimaryContainer">#FFF5E1</item>
+        <item name="colorSecondary">#D1A450</item>
+        <item name="colorOnSecondary">#2E1A05</item>
+        <item name="colorSecondaryContainer">#5C3311</item>
+        <item name="colorOnSecondaryContainer">#FFF5E1</item>
+    </style>
+    <style name="ThemeOverlay.Rihla.Palette.DustyRose" parent="">
+        <item name="colorPrimary">#E7A9BA</item>
+        <item name="colorOnPrimary">#381A27</item>
+        <item name="colorPrimaryContainer">#98546D</item>
+        <item name="colorOnPrimaryContainer">#F7E4E9</item>
+        <item name="colorSecondary">#C27C92</item>
+        <item name="colorOnSecondary">#381A27</item>
+        <item name="colorSecondaryContainer">#6E2D40</item>
+        <item name="colorOnSecondaryContainer">#F7E4E9</item>
+    </style>
+    <style name="ThemeOverlay.Rihla.Palette.CyberLime" parent="">
+        <item name="colorPrimary">#C7F45B</item>
+        <item name="colorOnPrimary">#0B1405</item>
+        <item name="colorPrimaryContainer">#4A7C0E</item>
+        <item name="colorOnPrimaryContainer">#EAFED6</item>
+        <item name="colorSecondary">#8FD728</item>
+        <item name="colorOnSecondary">#0B1405</item>
+        <item name="colorSecondaryContainer">#1F3D0D</item>
+        <item name="colorOnSecondaryContainer">#EAFED6</item>
+    </style>
+    <style name="ThemeOverlay.Rihla.Palette.TealOcean" parent="">
+        <item name="colorPrimary">#82ECE4</item>
+        <item name="colorOnPrimary">#062C30</item>
+        <item name="colorPrimaryContainer">#0FA3A8</item>
+        <item name="colorOnPrimaryContainer">#D9FAF6</item>
+        <item name="colorSecondary">#2ED4C7</item>
+        <item name="colorOnSecondary">#062C30</item>
+        <item name="colorSecondaryContainer">#0B6B6E</item>
+        <item name="colorOnSecondaryContainer">#D9FAF6</item>
+    </style>
+    <style name="ThemeOverlay.Rihla.Palette.Amethyst" parent="">
+        <item name="colorPrimary">#D6B6F5</item>
+        <item name="colorOnPrimary">#24103D</item>
+        <item name="colorPrimaryContainer">#7038A5</item>
+        <item name="colorOnPrimaryContainer">#F3E8FF</item>
+        <item name="colorSecondary">#A56DE2</item>
+        <item name="colorOnSecondary">#24103D</item>
+        <item name="colorSecondaryContainer">#4B1E7A</item>
+        <item name="colorOnSecondaryContainer">#F3E8FF</item>
+    </style>
+    <style name="ThemeOverlay.Rihla.Palette.BurntCopper" parent="">
+        <item name="colorPrimary">#E8A067</item>
+        <item name="colorOnPrimary">#3B1F0E</item>
+        <item name="colorPrimaryContainer">#A14E22</item>
+        <item name="colorOnPrimaryContainer">#FCE9D8</item>
+        <item name="colorSecondary">#D2693C</item>
+        <item name="colorOnSecondary">#3B1F0E</item>
+        <item name="colorSecondaryContainer">#6A2E14</item>
+        <item name="colorOnSecondaryContainer">#FCE9D8</item>
+    </style>
+</resources>
