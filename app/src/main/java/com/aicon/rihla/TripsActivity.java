@@ -71,22 +71,34 @@ public class TripsActivity extends AppCompatActivity {
         startDate = 0; endDate = 0;
         startBtn.setOnClickListener(b -> pickDate(startBtn, true));
         endBtn.setOnClickListener(b -> pickDate(endBtn, false));
-        new AlertDialog.Builder(this)
+        final AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("New trip")
                 .setView(v)
-                .setPositiveButton("Create", (d, w) -> {
+                .setPositiveButton("Create", null)
+                .setNegativeButton("Cancel", null)
+                .create();
+        // validate without closing, so a missing name does not throw away what was typed
+        dialog.setOnShowListener(x -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(b -> {
                     String n = name.getText() == null ? "" : name.getText().toString().trim();
-                    if (n.isEmpty()) { Toast.makeText(this, "Give the trip a name", Toast.LENGTH_SHORT).show(); return; }
+                    if (n.isEmpty()) {
+                        Toast.makeText(this, "Give the trip a name", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    if (startDate > 0 && endDate > 0 && endDate < startDate) {
+                        Toast.makeText(this, "The end date is before the start date", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
                     String dest = destination.getText() == null ? "" : destination.getText().toString().trim();
                     String c = currency.getText() == null ? "INR" : currency.getText().toString().trim();
                     Model.Trip t = Store.get(this).newTrip(n, dest, c);
                     t.startDate = startDate;
                     t.endDate = endDate;
-                    Store.get(this).save();
+                    Store.saveChecked(this);
+                    dialog.dismiss();
                     startActivity(new Intent(this, TripActivity.class).putExtra("trip", t.id));
-                })
-                .setNegativeButton("Cancel", null)
-                .show();
+                }));
+        dialog.show();
     }
 
     private void pickDate(android.widget.Button btn, boolean isStart) {

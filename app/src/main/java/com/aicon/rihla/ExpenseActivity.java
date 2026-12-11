@@ -34,6 +34,7 @@ public class ExpenseActivity extends AppCompatActivity {
     private RadioGroup splitMode;
     private TextView splitHint;
     private String currency = "INR";
+    private Model.Expense editing;
 
     static class Row {
         Model.Member member;
@@ -50,10 +51,15 @@ public class ExpenseActivity extends AppCompatActivity {
         trip = Store.get(this).trip(getIntent().getStringExtra("trip"));
         if (trip == null || trip.members.isEmpty()) { finish(); return; }
         currency = trip.currency;
+        String editId = getIntent().getStringExtra("expense");
+        if (editId != null) {
+            for (Model.Expense ex : trip.expenses) if (ex.id.equals(editId)) { editing = ex; break; }
+        }
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
 
+        TextInputEditText titleF = findViewById(R.id.title);
         TextInputEditText amount = findViewById(R.id.amount);
         Spinner payer = findViewById(R.id.payer);
         Button dateBtn = findViewById(R.id.date);
@@ -103,6 +109,29 @@ public class ExpenseActivity extends AppCompatActivity {
         splitMode.setOnCheckedChangeListener((g, id) -> updateSplitMode());
         updateSplitMode();
 
+        if (editing != null) {
+            toolbar.setTitle("Edit expense");
+            titleF.setText(editing.title);
+            amount.setText(String.format(Locale.US, "%.2f", editing.cents / 100.0));
+            date = editing.date;
+            updateDateLabel(dateBtn);
+            for (int i = 0; i < trip.members.size(); i++)
+                if (trip.members.get(i).id.equals(editing.payerId)) payer.setSelection(i);
+            for (int i = 0; i < cats.getChildCount(); i++) {
+                Chip ch = (Chip) cats.getChildAt(i);
+                if (ch.getText().toString().equals(editing.category)) cats.check(ch.getId());
+            }
+            java.util.Map<String, Long> byMember = new java.util.HashMap<>();
+            for (Model.Split sp : editing.splits) byMember.put(sp.memberId, sp.cents);
+            for (Row r : rows) {
+                Long v = byMember.get(r.member.id);
+                r.check.setChecked(v != null);
+                r.value.setText(v == null ? "" : String.format(Locale.US, "%.2f", v / 100.0));
+            }
+            splitMode.check(R.id.mode_exact);
+            updateSplitMode();
+        }
+
         findViewById(R.id.save).setOnClickListener(v -> save());
     }
 
@@ -138,11 +167,18 @@ public class ExpenseActivity extends AppCompatActivity {
         for (Row r : rows) if (r.check.isChecked()) checked.add(r);
         if (checked.isEmpty()) { Toast.makeText(this, "Split with at least one person", Toast.LENGTH_SHORT).show(); return; }
 
-        Model.Expense e = new Model.Expense();
-        e.id = Store.uid();
+        int payerPos = payer.getSelectedItemPosition();
+        if (payerPos < 0 || payerPos >= trip.members.size()) {
+            Toast.makeText(this, "Pick who paid", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        Model.Expense e = editing != null ? editing : new Model.Expense();
+        if (editing == null) e.id = Store.uid();
+        e.splits.clear();
         e.title = title;
         e.cents = cents;
-        e.payerId = trip.members.get(payer.getSelectedItemPosition()).id;
+        e.payerId = trip.members.get(payerPos).id;
         e.date = date;
         int chipId = cats.getCheckedChipId();
         String cat = "Other";
@@ -193,8 +229,7 @@ public class ExpenseActivity extends AppCompatActivity {
             }
         }
 
-        trip.expenses.add(e);
-        Store.get(this).save();
-        finish();
+        if (editing == null) trip.expenses.add(e);
+        if (Store.saveChecked(this)) finish();
     }
 }

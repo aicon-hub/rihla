@@ -73,8 +73,9 @@ public class Geo {
                 info.title = o.optString("title", trip.destination);
                 info.extract = o.optString("extract", "");
                 String img = null;
-                if (o.has("originalimage")) img = o.getJSONObject("originalimage").optString("source");
-                else if (o.has("thumbnail")) img = o.getJSONObject("thumbnail").optString("source");
+                // thumbnail first: the original can be many megabytes and we only show a cover
+                if (o.has("thumbnail")) img = o.getJSONObject("thumbnail").optString("source");
+                else if (o.has("originalimage")) img = o.getJSONObject("originalimage").optString("source");
                 if (img != null && !img.isEmpty()) {
                     HttpURLConnection con = get(img);
                     InputStream in = con.getInputStream();
@@ -104,18 +105,19 @@ public class Geo {
 
     private static String read(HttpURLConnection con) throws Exception {
         InputStream in = con.getInputStream();
-        StringBuilder sb = new StringBuilder();
-        byte[] buf = new byte[8192]; int n;
-        while ((n = in.read(buf)) > 0) sb.append(new String(buf, 0, n, StandardCharsets.UTF_8));
-        in.close();
-        return sb.toString();
+        return readStream(in);
     }
 
     private static String read(FileInputStream in) throws Exception {
-        StringBuilder sb = new StringBuilder();
+        return readStream(in);
+    }
+
+    /** Read all bytes first, then decode once: chunk-wise decoding splits multi-byte characters. */
+    private static String readStream(InputStream in) throws Exception {
+        java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
         byte[] buf = new byte[8192]; int n;
-        while ((n = in.read(buf)) > 0) sb.append(new String(buf, 0, n, StandardCharsets.UTF_8));
+        while ((n = in.read(buf)) > 0) bos.write(buf, 0, n);
         in.close();
-        return sb.toString();
+        return new String(bos.toByteArray(), StandardCharsets.UTF_8);
     }
 }

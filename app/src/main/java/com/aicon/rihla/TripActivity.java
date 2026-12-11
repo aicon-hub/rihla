@@ -55,6 +55,13 @@ public class TripActivity extends AppCompatActivity {
         }
         if (!sub.isEmpty()) toolbar.setSubtitle(sub);
         toolbar.setNavigationOnClickListener(v -> finish());
+        toolbar.inflateMenu(R.menu.menu_trip);
+        toolbar.setOnMenuItemClickListener(item -> {
+            int id = item.getItemId();
+            if (id == R.id.action_edit_trip) showEditTripDialog();
+            else if (id == R.id.action_delete_trip) confirmDeleteTrip();
+            return true;
+        });
 
         recyclerExpenses = findViewById(R.id.recycler_expenses);
         recyclerMembers = findViewById(R.id.recycler_members);
@@ -82,6 +89,13 @@ public class TripActivity extends AppCompatActivity {
             return true;
         });
 
+        TextView mapHint = findViewById(R.id.map_hint);
+        mapHint.setOnClickListener(v -> {
+            if (trip.destination.isEmpty()) return;
+            destLoaded = false;
+            buildDestination();
+        });
+
         findViewById(R.id.fab).setOnClickListener(v -> {
             if (tab == R.id.nav_expenses) {
                 if (trip.members.isEmpty()) { Toast.makeText(this, "Add members first", Toast.LENGTH_SHORT).show(); tab = R.id.nav_members; showTab(); return; }
@@ -89,7 +103,7 @@ public class TripActivity extends AppCompatActivity {
             } else if (tab == R.id.nav_members) {
                 showAddMemberDialog();
             } else if (tab == R.id.nav_destination) {
-                Toast.makeText(this, "Set the destination when creating the trip", Toast.LENGTH_SHORT).show();
+                showEditTripDialog();
             } else {
                 showSettleDialog(null, null, 0);
             }
@@ -202,13 +216,110 @@ public class TripActivity extends AppCompatActivity {
                 View row = row(label, null, 0);
                 row.setOnLongClickListener(v -> {
                     new AlertDialog.Builder(this).setTitle("Remove this payment?")
-                            .setPositiveButton("Remove", (d, w) -> { trip.settlements.remove(s); Store.get(this).save(); refresh(); })
+                            .setPositiveButton("Remove", (d, w) -> { trip.settlements.remove(s); Store.saveChecked(this); refresh(); })
                             .setNegativeButton("Cancel", null).show();
                     return true;
                 });
                 balancesContainer.addView(row);
             }
         }
+    }
+
+    // ---------- editing ----------
+
+    private void confirmDeleteTrip() {
+        new AlertDialog.Builder(this)
+                .setTitle("Delete " + trip.name + "?")
+                .setMessage("This removes the trip and all its expenses from this device.")
+                .setPositiveButton("Delete", (d, w) -> {
+                    Store.get(this).deleteTrip(trip);
+                    finish();
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private void showEditTripDialog() {
+        View v = LayoutInflater.from(this).inflate(R.layout.dialog_trip, null);
+        TextInputEditText name = v.findViewById(R.id.name);
+        TextInputEditText destination = v.findViewById(R.id.destination);
+        TextInputEditText currency = v.findViewById(R.id.currency);
+        android.widget.Button startBtn = v.findViewById(R.id.start_date);
+        android.widget.Button endBtn = v.findViewById(R.id.end_date);
+        name.setText(trip.name);
+        destination.setText(trip.destination);
+        currency.setText(trip.currency);
+        final long[] sd = {trip.startDate};
+        final long[] ed = {trip.endDate};
+        if (sd[0] > 0) startBtn.setText(DateFormat.format("d MMM", sd[0]));
+        if (ed[0] > 0) endBtn.setText(DateFormat.format("d MMM", ed[0]));
+        startBtn.setOnClickListener(b -> pickEditDate(startBtn, sd));
+        endBtn.setOnClickListener(b -> pickEditDate(endBtn, ed));
+
+        final AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("Edit trip")
+                .setView(v)
+                .setPositiveButton("Save", null)
+                .setNegativeButton("Cancel", null)
+                .create();
+        dialog.setOnShowListener(x -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(b -> {
+                    String n = textOf(name);
+                    if (n.isEmpty()) {
+                        Toast.makeText(this, "Give the trip a name", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    if (sd[0] > 0 && ed[0] > 0 && ed[0] < sd[0]) {
+                        Toast.makeText(this, "The end date is before the start date", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    String dest = textOf(destination);
+                    boolean destChanged = !dest.equals(trip.destination);
+                    String cur = textOf(currency);
+                    trip.name = n;
+                    trip.destination = dest;
+                    if (!cur.isEmpty()) trip.currency = cur.toUpperCase();
+                    trip.startDate = sd[0];
+                    trip.endDate = ed[0];
+                    if (destChanged) {
+                        trip.lat = 0; trip.lon = 0; trip.geoName = "";
+                        destLoaded = false;
+                        new java.io.File(getFilesDir(), "destinfo_" + trip.id + ".json").delete();
+                        new java.io.File(getFilesDir(), "destcover_" + trip.id).delete();
+                    }
+                    Store.saveChecked(this);
+                    dialog.dismiss();
+                    recreate();
+                }));
+        dialog.show();
+    }
+
+    private void pickEditDate(android.widget.Button btn, long[] holder) {
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        if (holder[0] > 0) c.setTimeInMillis(holder[0]);
+        new android.app.DatePickerDialog(this, (dp, y, m, d) -> {
+            java.util.Calendar nc = java.util.Calendar.getInstance();
+            nc.set(y, m, d, 12, 0);
+            holder[0] = nc.getTimeInMillis();
+            btn.setText(DateFormat.format("d MMM", holder[0]));
+        }, c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH),
+                c.get(java.util.Calendar.DAY_OF_MONTH)).show();
+    }
+
+    private static String textOf(android.widget.EditText f) {
+        return f.getText() == null ? "" : f.getText().toString().trim();
+    }
+
+    /** Decode a cover without loading a huge bitmap into memory. */
+    private android.graphics.Bitmap decodeSampled(java.io.File f) {
+        android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+        o.inJustDecodeBounds = true;
+        android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath(), o);
+        int sample = 1;
+        while (o.outWidth / sample > 1440 || o.outHeight / sample > 1440) sample *= 2;
+        android.graphics.BitmapFactory.Options d = new android.graphics.BitmapFactory.Options();
+        d.inSampleSize = sample;
+        return android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath(), d);
     }
 
     private TextView section(String text) {
@@ -294,7 +405,7 @@ public class TripActivity extends AppCompatActivity {
                 body.setText(info.extract);
             }
             if (info.image != null && info.image.exists()) {
-                cover.setImageBitmap(android.graphics.BitmapFactory.decodeFile(info.image.getAbsolutePath()));
+                cover.setImageBitmap(decodeSampled(info.image));
                 cover.setVisibility(View.VISIBLE);
             }
         }));
@@ -325,7 +436,7 @@ public class TripActivity extends AppCompatActivity {
                     String n = name.getText() == null ? "" : name.getText().toString().trim();
                     if (n.isEmpty()) return;
                     trip.members.add(new Model.Member(Store.uid(), n));
-                    Store.get(this).save();
+                    Store.saveChecked(this);
                     refresh();
                 })
                 .setNegativeButton("Cancel", null)
@@ -361,7 +472,7 @@ public class TripActivity extends AppCompatActivity {
                     s.cents = cents;
                     s.date = System.currentTimeMillis();
                     trip.settlements.add(s);
-                    Store.get(this).save();
+                    Store.saveChecked(this);
                     refresh();
                 })
                 .setNegativeButton("Cancel", null)
@@ -392,9 +503,22 @@ public class TripActivity extends AppCompatActivity {
             h.amount.setText(Money.fmt(trip.currency, e.cents));
             h.itemView.setOnLongClickListener(v -> {
                 new AlertDialog.Builder(TripActivity.this)
-                        .setTitle("Delete " + e.title + "?")
-                        .setPositiveButton("Delete", (d, w) -> { trip.expenses.remove(e); Store.get(TripActivity.this).save(); refresh(); })
-                        .setNegativeButton("Cancel", null).show();
+                        .setItems(new String[]{"Edit expense", "Delete expense"}, (d, which) -> {
+                            if (which == 0) {
+                                startActivity(new Intent(TripActivity.this, ExpenseActivity.class)
+                                        .putExtra("trip", trip.id).putExtra("expense", e.id));
+                            } else {
+                                new AlertDialog.Builder(TripActivity.this)
+                                        .setTitle("Delete " + e.title + "?")
+                                        .setPositiveButton("Delete", (dd, w) -> {
+                                            trip.expenses.remove(e);
+                                            Store.saveChecked(TripActivity.this);
+                                            refresh();
+                                        })
+                                        .setNegativeButton("Cancel", null).show();
+                            }
+                        })
+                        .show();
                 return true;
             });
         }
@@ -426,7 +550,7 @@ public class TripActivity extends AppCompatActivity {
                     Toast.makeText(TripActivity.this, m.name + " has expenses; delete those first", Toast.LENGTH_SHORT).show();
                 } else {
                     new AlertDialog.Builder(TripActivity.this).setTitle("Remove " + m.name + "?")
-                            .setPositiveButton("Remove", (d, w) -> { trip.members.remove(m); Store.get(TripActivity.this).save(); refresh(); })
+                            .setPositiveButton("Remove", (d, w) -> { trip.members.remove(m); Store.saveChecked(TripActivity.this); refresh(); })
                             .setNegativeButton("Cancel", null).show();
                 }
                 return true;

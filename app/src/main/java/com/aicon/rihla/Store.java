@@ -1,11 +1,12 @@
 package com.aicon.rihla;
 
 import android.content.Context;
+import android.widget.Toast;
 
 import org.json.JSONArray;
-import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -19,8 +20,11 @@ import java.util.UUID;
 /** On-device JSON storage. No account, no server: the data never leaves the phone. */
 public class Store {
     private static Store instance;
-    private final File file;
+    private final File dir, file, tmp, bak;
     private final List<Model.Trip> trips = new ArrayList<>();
+    /** True when the main file could not be read and a backup or nothing was used. */
+    public boolean loadFailed = false;
+    public String lastError = null;
 
     public static synchronized Store get(Context c) {
         if (instance == null) instance = new Store(c.getApplicationContext());
@@ -28,7 +32,10 @@ public class Store {
     }
 
     private Store(Context c) {
-        file = new File(c.getFilesDir(), "rihla.json");
+        dir = c.getFilesDir();
+        file = new File(dir, "rihla.json");
+        tmp = new File(dir, "rihla.json.tmp");
+        bak = new File(dir, "rihla.json.bak");
         load();
     }
 
@@ -84,11 +91,13 @@ public class Store {
     /** Greedy debt simplification: fewest transfers to settle everyone. */
     public static List<Transfer> settleUp(Model.Trip t) {
         Map<String, Long> net = netBalances(t);
-        List<long[]> ignored = new ArrayList<>();
         List<String> creditors = new ArrayList<>(), debtors = new ArrayList<>();
-        for (Map.Entry<String, Long> e : net.entrySet()) {
-            if (e.getValue() > 0) creditors.add(e.getKey());
-            else if (e.getValue() < 0) debtors.add(e.getKey());
+        // walk the member list, not the map, so the suggestion is the same every time
+        for (Model.Member m : t.members) {
+            Long v = net.get(m.id);
+            if (v == null) continue;
+            if (v > 0) creditors.add(m.id);
+            else if (v < 0) debtors.add(m.id);
         }
         List<Transfer> out = new ArrayList<>();
         int i = 0, j = 0;
@@ -108,7 +117,8 @@ public class Store {
 
     // ---------- persistence ----------
 
-    public synchronized void save() {
+    /** Write the file atomically and keep the last good copy as rihla.json.bak. */
+    public synchronized boolean save() {
         try {
             JSONObject root = new JSONObject();
             JSONArray arr = new JSONArray();
@@ -141,23 +151,67 @@ public class Store {
                 arr.put(o);
             }
             root.put("trips", arr);
-            FileOutputStream fos = new FileOutputStream(file);
-            fos.write(root.toString().getBytes(StandardCharsets.UTF_8));
-            fos.close();
-        } catch (Exception ignored) { }
+
+            FileOutputStream fos = new FileOutputStream(tmp);
+            try {
+                fos.write(root.toString().getBytes(StandardCharsets.UTF_8));
+                fos.getFD().sync();
+            } finally {
+                fos.close();
+            }
+            if (file.exists()) file.renameTo(bak);
+            if (!tmp.renameTo(file)) {
+                // put the previous file back so a failed save never loses data
+                if (!file.exists() && bak.exists()) bak.renameTo(file);
+                lastError = "could not replace rihla.json";
+                return false;
+            }
+            lastError = null;
+            return true;
+        } catch (Exception e) {
+            lastError = String.valueOf(e.getMessage());
+            return false;
+        }
+    }
+
+    /** Save and tell the user when the write failed. Call from the UI thread only. */
+    public static boolean saveChecked(Context c) {
+        Store s = get(c);
+        boolean ok = s.save();
+        if (!ok) {
+            try {
+                Toast.makeText(c, "Could not save to this device. Free some space and try again.",
+                        Toast.LENGTH_LONG).show();
+            } catch (Exception ignored) { }
+        }
+        return ok;
     }
 
     private void load() {
-        if (!file.exists()) return;
+        trips.clear();
+        loadFailed = false;
+        if (parseInto(file)) return;
+        if (parseInto(bak)) { loadFailed = true; return; }
+        if (file.exists() || bak.exists()) {
+            loadFailed = true;
+            // keep the unreadable file for inspection instead of overwriting it later
+            if (file.exists()) file.renameTo(new File(dir, "rihla.json.corrupt-" + System.currentTimeMillis()));
+        }
+    }
+
+    private boolean parseInto(File f) {
+        if (!f.exists() || f.length() == 0) return false;
+        List<Model.Trip> parsed = new ArrayList<>();
         try {
-            FileInputStream fis = new FileInputStream(file);
-            byte[] buf = new byte[(int) file.length()];
-            int n = fis.read(buf);
+            FileInputStream fis = new FileInputStream(f);
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = fis.read(buf)) > 0) bos.write(buf, 0, n);
             fis.close();
-            if (n <= 0) return;
-            JSONObject root = new JSONObject(new String(buf, 0, n, StandardCharsets.UTF_8));
+            JSONObject root = new JSONObject(new String(bos.toByteArray(), StandardCharsets.UTF_8));
             JSONArray arr = root.optJSONArray("trips");
-            if (arr == null) return;
+            if (arr == null) return false;
             for (int i = 0; i < arr.length(); i++) {
                 JSONObject o = arr.getJSONObject(i);
                 Model.Trip t = new Model.Trip();
@@ -193,9 +247,13 @@ public class Store {
                     s.toId = so.getString("to"); s.cents = so.getLong("cents"); s.date = so.optLong("date");
                     t.settlements.add(s);
                 }
-                trips.add(t);
+                parsed.add(t);
             }
-        } catch (Exception ignored) { }
+        } catch (Exception e) {
+            return false;
+        }
+        trips.addAll(parsed);
+        return true;
     }
 
     /** Demo data so the app can be explored without entering anything. */
@@ -209,7 +267,7 @@ public class Store {
         t.members.add(salman); t.members.add(ameen); t.members.add(farsin);
         addDemo(t, "Train tickets", 135000, salman, "Tickets", t.members);
         addDemo(t, "Beach shack dinner", 240000, ameen, "Food", t.members);
-        addDemo(t, "Scooter rent", 90000, farsin, "Travel", t.members);
+        addDemo(t, "Scooter rent", 90000, farsin, "Transport", t.members);
         save();
     }
 
