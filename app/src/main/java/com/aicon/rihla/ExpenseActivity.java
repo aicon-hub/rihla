@@ -106,6 +106,13 @@ public class ExpenseActivity extends AppCompatActivity {
             splitRows.addView(v);
         }
 
+        findViewById(R.id.split_all).setOnClickListener(v -> setAllChecked(true));
+        findViewById(R.id.split_none).setOnClickListener(v -> setAllChecked(false));
+        findViewById(R.id.split_invert).setOnClickListener(v -> {
+            for (Row r : rows) r.check.setChecked(!r.check.isChecked());
+            updateSplitMode();
+        });
+
         splitMode.setOnCheckedChangeListener((g, id) -> updateSplitMode());
         updateSplitMode();
 
@@ -133,6 +140,11 @@ public class ExpenseActivity extends AppCompatActivity {
         }
 
         findViewById(R.id.save).setOnClickListener(v -> save());
+    }
+
+    private void setAllChecked(boolean on) {
+        for (Row r : rows) r.check.setChecked(on);
+        updateSplitMode();
     }
 
     private void updateDateLabel(Button b) {

@@ -1,0 +1,78 @@
+{
+  "id": "thrikkakara-ziyarah-2026",
+  "name": "Ziyarah 2026 · Thrikkakara",
+  "destination": "Thrikkakara, Kochi",
+  "currency": "INR",
+  "start": "2026-12-19",
+  "end": "2026-12-22",
+  "days": [
+    {
+      "day": 1, "label": "Sat 19 Dec",
+      "route": "Thrikkakara → Ochira → Karunagappally → Umayanalloor → Kaduvayil → Vizhinjam → Beemapally",
+      "km": 192, "drive": "4 h", "stay": "Beemapally",
+      "prayer": "Fajr 05:20 · Dhuhr 12:20 · Asr 16:31 · Maghrib 18:08 · Isha 19:19",
+      "food": "Breakfast: Ochira town · Lunch: Kottiyam (Tawaf Mandi, Ramees, Al Sheba) · Dinner: Beemapally (Abrar Family Restaurant, Salma's Kitchen)",
+      "items": [
+        {"t":"04:30","kind":"start","title":"തൃക്കാക്കര ജമാഅത്ത് മസ്ജിദ്","note":"യാത്രയ്ക്കുള്ള ഒരുക്കം, കുട്ടികളുടെ എണ്ണം നോക്കൽ","map":"Thrikkakara Jamaath Masjid, Kochi"},
+        {"t":"05:20","kind":"prayer","title":"ഫജ്ർ — ജമാഅത്ത്","note":"ഡിസംബർ 19-ന് തൃക്കാക്കരയിൽ ഫജ്ർ 5:20","map":""},
+        {"t":"05:45","kind":"drive","title":"പുറപ്പെടൽ · തൃക്കാക്കര → ഓച്ചിറ","note":"112 കി.മീ · യഥാർഥ ഡ്രൈവിംഗ് 1 മ 56 നി · ഷെഡ്യൂൾ 5:45 → 8:30","map":"Ochira, Kollam"},
+        {"t":"08:30","kind":"break","title":"ഓച്ചിറ ടൗൺ ജുമാമസ്ജിദ്","note":"ഇടവേള, വുദു, പ്രഭാതഭക്ഷണം","map":"Ochira Town Juma Masjid, Kollam"},
+        {"t":"11:00","kind":"prayer","title":"കരുനാഗപ്പള്ളി ജുമാമസ്ജിദ്","note":"ദേശീയപാത 66, പുതിയകാവ് · വുദു, പ്രാർഥന — 20 മിനിറ്റ്","map":"Karunagappally Juma Masjid, Kollam"},
+        {"t":"12:20","kind":"prayer","title":"ഉമയനല്ലൂർ ജുമാമസ്ജിദ്","note":"ദുഹ്ർ 12:20 · ഉച്ചഭക്ഷണം (കൊട്ടിയം)","map":"Umayanalloor Juma Masjid, Kottiyam"},
+        {"t":"14:45","kind":"ziyarah","title":"കടുവായിൽ ജുമാമസ്ജിദ്","note":"സിയാറത്ത് — 30 മുതൽ 45 മിനിറ്റ് · കടുവായിൽ തങ്ങൾ ദർഗ","map":"Kaduvayil Juma Masjid, Kallambalam"},
+        {"t":"16:45","kind":"ziyarah","title":"വിഴിഞ്ഞം ജുമാമസ്ജിദ്","note":"സിയാറത്ത്, ദുആ · തുറമുഖം","map":"Vizhinjam Juma Masjid, Thiruvananthapuram"},
+        {"t":"18:00","kind":"stay","title":"ബീമാപള്ളി ദർഗ ശരീഫ്","note":"മഗ്രിബ് 18:08 · സിയാറത്ത്, രാത്രി താമസം","map":"Beemapally Dargah Sharif, Thiruvananthapuram"}
+      ]
+    },
+    {
+      "day": 2, "label": "Sun 20 Dec",
+      "route": "Beemapally → Athankarai → Kayalpatnam → Valinokkam → Ervadi",
+      "km": 318, "drive": "5 h 30 m", "stay": "Ervadi",
+      "prayer": "Fajr 05:15 · Dhuhr 12:15 · Asr 16:26 · Maghrib 18:00 · Isha 19:11",
+      "food": "Breakfast: Thisayanvilai (Hasina Parrota, IDLY Tiffin House) · Lunch: Kayalpatnam (ARC Family Restaurant, Omar) · Dinner: Ervadi (Calicut Restaurant, Ayesha Hotel)",
+      "items": [
+        {"t":"05:15","kind":"prayer","title":"ഫജ്ർ — ബീമാപള്ളി","note":"ബീമാപള്ളിയിൽ ഫജ്ർ 5:15","map":""},
+        {"t":"06:00","kind":"drive","title":"പുറപ്പെടൽ · ബീമാപള്ളി → അത്തങ്കരൈ","note":"118 കി.മീ · യഥാർഥ ഡ്രൈവിംഗ് 1 മ 50 നി · ഷെഡ്യൂൾ 6:00 → 9:00 · വഴിയിൽ പ്രഭാതഭക്ഷണം","map":"Athankarai, Tirunelveli"},
+        {"t":"09:00","kind":"ziyarah","title":"അത്തങ്കരൈ പള്ളിവാസൽ","note":"സിയാറത്ത്, ദുആ · നമ്പിയാർ നദിയുടെ അഴിമുഖം","map":"Athankarai Dargah, Tirunelveli"},
+        {"t":"12:15","kind":"ziyarah","title":"കായൽപട്ടണം പെരിയ പള്ളി","note":"ദുഹ്ർ 12:15 · സിയാറത്ത്, ഉച്ചഭക്ഷണം · 'ചെറിയ മക്ക'","map":"Kayalpatnam Periya Palli, Thoothukudi"},
+        {"t":"15:00","kind":"drive","title":"പുറപ്പെടൽ · കായൽപട്ടണം → വാലിനോക്കം","note":"121 കി.മീ · 1 മ 34 നി · കിഴക്കൻ തീരപ്പാത","map":"Valinokkam, Ramanathapuram"},
+        {"t":"18:00","kind":"ziyarah","title":"വാലിനോക്കം കടൽത്തീര ദർഗ","note":"ഓപ്ഷണൽ സ്റ്റോപ്പ് · ദുആ 20–30 മിനിറ്റ്","map":"Valinokkam Dargah, Ramanathapuram"},
+        {"t":"19:00","kind":"stay","title":"ഏർവാടി ദർഗ ശരീഫ്","note":"മഗ്രിബ് 18:00 · ഖുത്ബുസ്സുൽത്താൻ സയ്യിദ് ഇബ്രാഹിം ശഹീദ് · രാത്രി താമസം","map":"Erwadi Dargah Sharif, Ramanathapuram"}
+      ]
+    },
+    {
+      "day": 3, "label": "Mon 21 Dec",
+      "route": "Ervadi → Kattupalli → Muthupettai → Nagore → Tiruchirappalli",
+      "km": 396, "drive": "5 h 30 m", "stay": "Tiruchirappalli",
+      "prayer": "Fajr 05:10 · Dhuhr 12:13 · Asr 16:23 · Maghrib 17:53 · Isha 19:09",
+      "food": "Breakfast: Ervadi · Lunch: Muthupettai (Halal Taj, Muthupet Masha Hotel) · Dinner: Tiruchirappalli (Thamboora, Irfan Restaurant)",
+      "items": [
+        {"t":"08:00","kind":"ziyarah","title":"കാട്ടുപ്പള്ളി ശുഹദാ ഖബർസ്ഥാൻ","note":"ഏർവാടിയിൽ നിന്ന് 1 കി.മീ · ദുആ 30 മിനിറ്റ്","map":"Kattupalli, Erwadi"},
+        {"t":"08:30","kind":"break","title":"പ്രഭാതഭക്ഷണം — ഏർവാടി","note":"യാത്രയ്ക്ക് മുൻപ് ഭക്ഷണം","map":"Erwadi"},
+        {"t":"09:45","kind":"drive","title":"പുറപ്പെടൽ · ഏർവാടി → മുത്തുപ്പേട്ടൈ","note":"175 കി.മീ · യഥാർഥ ഡ്രൈവിംഗ് 2 മ 12 നി · ഷെഡ്യൂൾ 9:45 → 12:00","map":"Muthupet, Tiruvarur"},
+        {"t":"12:00","kind":"ziyarah","title":"മുത്തുപ്പേട്ടൈ ദർഗ","note":"സിയാറത്ത്, ഉച്ചഭക്ഷണം · ഏഴൂറ്റാണ്ട് പഴക്കം","map":"Muthupettai Dargah, Tiruvarur"},
+        {"t":"13:30","kind":"drive","title":"പുറപ്പെടൽ · മുത്തുപ്പേട്ടൈ → നാഗൂർ","note":"74 കി.മീ · 54 നി · ഷെഡ്യൂൾ 1:30 → 4:00","map":"Nagore, Nagapattinam"},
+        {"t":"16:00","kind":"ziyarah","title":"നാഗൂർ ദർഗ ശരീഫ്","note":"സിയാറത്ത് · മഗ്രിബ് 17:53 · അഞ്ച് മിനാരങ്ങൾ","map":"Nagore Dargah Sharif, Nagapattinam"},
+        {"t":"17:00","kind":"drive","title":"പുറപ്പെടൽ · നാഗൂർ → തിരുച്ചിറപ്പള്ളി","note":"145 കി.മീ · 2 മ 5 നി · ഷെഡ്യൂൾ 5:00 → 8:00","map":"Tiruchirappalli"},
+        {"t":"20:00","kind":"stay","title":"തിരുച്ചിറപ്പള്ളി","note":"ഇഷാ 19:09 · രാത്രിഭക്ഷണം, താമസം","map":"Tiruchirappalli"},
+        {"t":"—","kind":"optional","title":"നാഥർ വലി ദർഗ (ഓപ്ഷണൽ)","note":"മധുര റോഡ് · ദുആ 30 മിനിറ്റ് · ഫോൺ 0431 2700401","map":"Nathar Vali Dargah, Tiruchirappalli"}
+      ]
+    },
+    {
+      "day": 4, "label": "Tue 22 Dec",
+      "route": "Tiruchirappalli → Theni → Kambam → Thankalpara → Thrikkakara",
+      "km": 392, "drive": "7 h", "stay": "Thrikkakara (home)",
+      "prayer": "Fajr 05:13 · Dhuhr 12:21 · Asr 16:30 · Maghrib 18:09 · Isha 19:20",
+      "food": "Breakfast: on the way / Theni (A1 Biryani, Razhis) · Lunch: Kambam (Deen Food Court, Hotel Thambees)",
+      "items": [
+        {"t":"05:13","kind":"prayer","title":"ഫജ്ർ — തിരുച്ചിറപ്പള്ളി","note":"തിരുച്ചിറപ്പള്ളിയിൽ ഫജ്ർ 5:13","map":""},
+        {"t":"06:00","kind":"drive","title":"പുറപ്പെടൽ · തിരുച്ചിറപ്പള്ളി → തേനി","note":"183 കി.മീ · 3 മ 3 നി · ഷെഡ്യൂൾ 6:00 → 9:30","map":"Theni, Tamil Nadu"},
+        {"t":"07:30","kind":"break","title":"പ്രഭാതഭക്ഷണം","note":"വഴിയിൽ 30 മിനിറ്റ്","map":"Theni"},
+        {"t":"09:30","kind":"break","title":"തേനി","note":"ഇടവേള","map":"Theni"},
+        {"t":"10:00","kind":"break","title":"കമ്പം മുന്തിരിത്തോട്ടങ്ങൾ","note":"ഇടവേള, കാഴ്ച · 39 കി.മീ · 42 നി","map":"Kambam, Theni"},
+        {"t":"14:00","kind":"ziyarah","title":"തങ്കൽപ്പാറ, വാഗമൺ","note":"ദുഹ്ർ 12:21 · ശൈഖ് ഫരീദുദ്ദീൻ ബാബ · ദുആ 30–45 മിനിറ്റ്","map":"Thankalpara, Vagamon"},
+        {"t":"17:00","kind":"stay","title":"തൃക്കാക്കര ജമാഅത്ത് മസ്ജിദ്","note":"മഗ്രിബ് 18:09 · യാത്ര അവസാനിക്കുന്നു · 108 കി.മീ · 2 മ 9 നി","map":"Thrikkakara Jamaath Masjid, Kochi"}
+      ]
+    }
+  ]
+}

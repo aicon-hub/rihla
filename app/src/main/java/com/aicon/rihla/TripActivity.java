@@ -58,7 +58,8 @@ public class TripActivity extends AppCompatActivity {
         toolbar.inflateMenu(R.menu.menu_trip);
         toolbar.setOnMenuItemClickListener(item -> {
             int id = item.getItemId();
-            if (id == R.id.action_edit_trip) showEditTripDialog();
+            if (id == R.id.action_itinerary) startActivity(new Intent(this, PlanActivity.class).putExtra("trip", trip.id));
+            else if (id == R.id.action_edit_trip) showEditTripDialog();
             else if (id == R.id.action_delete_trip) confirmDeleteTrip();
             return true;
         });
@@ -101,7 +102,10 @@ public class TripActivity extends AppCompatActivity {
                 if (trip.members.isEmpty()) { Toast.makeText(this, "Add members first", Toast.LENGTH_SHORT).show(); tab = R.id.nav_members; showTab(); return; }
                 startActivity(new Intent(this, ExpenseActivity.class).putExtra("trip", trip.id));
             } else if (tab == R.id.nav_members) {
-                showAddMemberDialog();
+                new AlertDialog.Builder(this)
+                        .setItems(new String[]{"Add one person", "Add several (paste a list)"}, (d, which) -> {
+                            if (which == 0) showAddMemberDialog(); else showBulkAddDialog();
+                        }).show();
             } else if (tab == R.id.nav_destination) {
                 showEditTripDialog();
             } else {
@@ -180,6 +184,20 @@ public class TripActivity extends AppCompatActivity {
             for (java.util.Map.Entry<String, Long> en : cats)
                 balancesContainer.addView(row(en.getKey(), Money.fmt(trip.currency, en.getValue()), 0));
         }
+
+        balancesContainer.addView(section("Collection"));
+        int paidCount = 0;
+        for (Model.Member m : trip.members) if (m.paid) paidCount++;
+        String collLine = paidCount + " of " + trip.members.size() + " paid in";
+        if (trip.perHeadCents > 0) {
+            collLine += "  ·  " + Money.fmt(trip.currency, trip.perHeadCents * paidCount)
+                    + " of " + Money.fmt(trip.currency, trip.perHeadCents * trip.members.size());
+        } else {
+            collLine += "  ·  tap to set the amount per head";
+        }
+        TextView coll = note(collLine);
+        coll.setOnClickListener(v -> showCollectionDialog());
+        balancesContainer.addView(coll);
 
         TextView head = section("Balances");
         balancesContainer.addView(head);
@@ -442,6 +460,85 @@ public class TripActivity extends AppCompatActivity {
                 .setNegativeButton("Cancel", null)
                 .show();
     }
+
+    private void showBulkAddDialog() {
+        View v = LayoutInflater.from(this).inflate(R.layout.dialog_bulk, null);
+        TextInputEditText names = v.findViewById(R.id.names);
+        final AlertDialog d = new AlertDialog.Builder(this)
+                .setTitle("Add travellers")
+                .setView(v)
+                .setPositiveButton("Add", null)
+                .setNegativeButton("Cancel", null)
+                .create();
+        d.setOnShowListener(x -> d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(b -> {
+            String raw = names.getText() == null ? "" : names.getText().toString();
+            int added = 0;
+            for (String line : raw.split("[\\n,;]")) {
+                String n = line.trim();
+                if (n.isEmpty()) continue;
+                trip.members.add(new Model.Member(Store.uid(), n));
+                added++;
+            }
+            if (added == 0) {
+                Toast.makeText(this, "Paste one name per line", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            Store.saveChecked(this);
+            d.dismiss();
+            refresh();
+        }));
+        d.show();
+    }
+
+    private void showCollectionDialog() {
+        if (trip.members.isEmpty()) {
+            Toast.makeText(this, "Add the travellers first", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String[] names = new String[trip.members.size()];
+        final boolean[] checked = new boolean[trip.members.size()];
+        for (int i = 0; i < trip.members.size(); i++) {
+            names[i] = trip.members.get(i).name;
+            checked[i] = trip.members.get(i).paid;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("Who has paid in?")
+                .setMultiChoiceItems(names, checked, (d, which, on) -> checked[which] = on)
+                .setPositiveButton("Save", (d, w) -> {
+                    for (int i = 0; i < trip.members.size(); i++) trip.members.get(i).paid = checked[i];
+                    Store.saveChecked(this);
+                    refresh();
+                })
+                .setNeutralButton("Amount per head", (d, w) -> showPerHeadDialog())
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private void showPerHeadDialog() {
+        final android.widget.EditText input = new android.widget.EditText(this);
+        input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        int pad = dp(20);
+        input.setPadding(pad, pad, pad, pad);
+        if (trip.perHeadCents > 0)
+            input.setText(String.format(java.util.Locale.US, "%.0f", trip.perHeadCents / 100.0));
+        new AlertDialog.Builder(this)
+                .setTitle("Amount per head (" + trip.currency + ")")
+                .setView(input)
+                .setPositiveButton("Save", (d, w) -> {
+                    long c = Money.parse(input.getText().toString());
+                    if (c < 0) {
+                        Toast.makeText(this, "Enter an amount", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    trip.perHeadCents = c;
+                    Store.saveChecked(this);
+                    refresh();
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
 
     private void showSettleDialog(String preFrom, String preTo, long preCents) {
         if (trip.members.size() < 2) { Toast.makeText(this, "Need at least 2 members", Toast.LENGTH_SHORT).show(); return; }

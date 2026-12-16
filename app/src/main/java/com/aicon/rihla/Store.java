@@ -128,8 +128,23 @@ public class Store {
                 o.put("currency", t.currency); o.put("createdAt", t.createdAt);
                 o.put("startDate", t.startDate); o.put("endDate", t.endDate);
                 o.put("lat", t.lat); o.put("lon", t.lon); o.put("geoName", t.geoName);
+                o.put("planId", t.planId); o.put("perHead", t.perHeadCents);
+                JSONArray pd = new JSONArray();
+                for (Model.PlanDay d : t.planDays) {
+                    pd.put(new JSONObject().put("day", d.day).put("label", d.label).put("route", d.route)
+                            .put("km", d.km).put("drive", d.drive).put("stay", d.stay)
+                            .put("prayer", d.prayer).put("food", d.food));
+                }
+                o.put("planDays", pd);
+                JSONArray pi = new JSONArray();
+                for (Model.PlanItem it : t.planItems) {
+                    pi.put(new JSONObject().put("day", it.day).put("t", it.time).put("kind", it.kind)
+                            .put("title", it.title).put("note", it.note).put("map", it.map));
+                }
+                o.put("planItems", pi);
                 JSONArray ms = new JSONArray();
-                for (Model.Member m : t.members) ms.put(new JSONObject().put("id", m.id).put("name", m.name));
+                for (Model.Member m : t.members)
+                    ms.put(new JSONObject().put("id", m.id).put("name", m.name).put("paid", m.paid));
                 o.put("members", ms);
                 JSONArray es = new JSONArray();
                 for (Model.Expense e : t.expenses) {
@@ -220,10 +235,32 @@ public class Store {
                 t.currency = o.optString("currency", "INR"); t.createdAt = o.optLong("createdAt");
                 t.startDate = o.optLong("startDate"); t.endDate = o.optLong("endDate");
                 t.lat = o.optDouble("lat"); t.lon = o.optDouble("lon"); t.geoName = o.optString("geoName", "");
+                t.planId = o.optString("planId", ""); t.perHeadCents = o.optLong("perHead");
+                JSONArray pd = o.optJSONArray("planDays");
+                if (pd != null) for (int k = 0; k < pd.length(); k++) {
+                    JSONObject d = pd.getJSONObject(k);
+                    Model.PlanDay day = new Model.PlanDay();
+                    day.day = d.optInt("day"); day.label = d.optString("label");
+                    day.route = d.optString("route"); day.km = d.optInt("km");
+                    day.drive = d.optString("drive"); day.stay = d.optString("stay");
+                    day.prayer = d.optString("prayer"); day.food = d.optString("food");
+                    t.planDays.add(day);
+                }
+                JSONArray pi = o.optJSONArray("planItems");
+                if (pi != null) for (int k = 0; k < pi.length(); k++) {
+                    JSONObject it = pi.getJSONObject(k);
+                    Model.PlanItem item = new Model.PlanItem();
+                    item.day = it.optInt("day"); item.time = it.optString("t");
+                    item.kind = it.optString("kind"); item.title = it.optString("title");
+                    item.note = it.optString("note"); item.map = it.optString("map");
+                    t.planItems.add(item);
+                }
                 JSONArray ms = o.optJSONArray("members");
                 if (ms != null) for (int k = 0; k < ms.length(); k++) {
                     JSONObject mo = ms.getJSONObject(k);
-                    t.members.add(new Model.Member(mo.getString("id"), mo.getString("name")));
+                    Model.Member mm = new Model.Member(mo.getString("id"), mo.getString("name"));
+                    mm.paid = mo.optBoolean("paid", false);
+                    t.members.add(mm);
                 }
                 JSONArray es = o.optJSONArray("expenses");
                 if (es != null) for (int k = 0; k < es.length(); k++) {

@@ -28,6 +28,11 @@
                 <RadioButton android:id="@+id/mode_exact" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Exact" android:layout_marginStart="16dp"/>
                 <RadioButton android:id="@+id/mode_shares" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Shares" android:layout_marginStart="16dp"/>
             </RadioGroup>
+            <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp">
+                <Button android:id="@+id/split_all" style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Everyone"/>
+                <Button android:id="@+id/split_none" style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="No one"/>
+                <Button android:id="@+id/split_invert" style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Invert"/>
+            </LinearLayout>
             <LinearLayout android:id="@+id/split_rows" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"/>
             <TextView android:id="@+id/split_hint" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:textSize="13sp" android:textColor="?attr/colorOnSurfaceVariant"/>
