@@ -64,6 +64,8 @@ public class Model {
         public String planId = "";
         /** What each traveller is expected to put into the common fund, in cents. */
         public long perHeadCents;
+        /** How many people are on the trip; 0 when it is not set. */
+        public int partySize;
         public List<PlanDay> planDays = new ArrayList<>();
         public List<PlanItem> planItems = new ArrayList<>();
         public List<Member> members = new ArrayList<>();

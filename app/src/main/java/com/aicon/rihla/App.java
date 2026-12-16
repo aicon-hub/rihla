@@ -8,5 +8,6 @@ public class App extends Application {
         super.onCreate();
         UiStyle.applyNightMode(this);
         Template.seedOnce(this);
+        Template.syncSeeded(this);
     }
 }

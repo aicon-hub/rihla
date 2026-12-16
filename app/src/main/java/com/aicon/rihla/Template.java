@@ -19,6 +19,8 @@ import java.util.Locale;
 public class Template {
     public static final String THRIKKAKARA = "thrikkakara-ziyarah-2026";
     private static final String PREFS = "templates";
+    /** The party: 21 students, one usthad, the driver. */
+    public static final int PARTY = 23;
 
     /** First launch only: put the Thrikkakara trip in, once, and never re-add it if he deletes it. */
     public static void seedOnce(Context c) {
@@ -32,6 +34,46 @@ public class Template {
         if (t != null) p.edit().putBoolean("seeded_" + THRIKKAKARA, true).apply();
     }
 
+    /**
+     * Keep an already-seeded trip in step with the bundled plan: party size and any wording
+     * that was corrected after his device first created it.
+     */
+    public static void syncSeeded(Context c) {
+        Model.Trip fresh = readAsset(c, "thrikkakara_2026.json");
+        boolean changed = false;
+        for (Model.Trip t : Store.get(c).trips()) {
+            if (!THRIKKAKARA.equals(t.planId)) continue;
+            if (fresh != null && (t.partySize != fresh.partySize
+                    || t.planItems.size() != fresh.planItems.size()
+                    || t.planDays.size() != fresh.planDays.size())) {
+                t.partySize = fresh.partySize;
+                t.planDays = fresh.planDays;
+                t.planItems = fresh.planItems;
+                changed = true;
+            }
+            if (t.partySize != PARTY) { t.partySize = PARTY; changed = true; }
+            for (Model.PlanDay d : t.planDays) {
+                String f = fix(d.food), st = fix(d.stay), r = fix(d.route);
+                if (!f.equals(d.food) || !st.equals(d.stay) || !r.equals(d.route)) {
+                    d.food = f; d.stay = st; d.route = r; changed = true;
+                }
+            }
+            for (Model.PlanItem it : t.planItems) {
+                String n = fix(it.note), ti = fix(it.title);
+                if (!n.equals(it.note) || !ti.equals(it.title)) {
+                    it.note = n; it.title = ti; changed = true;
+                }
+            }
+        }
+        if (changed) Store.get(c).save();
+    }
+
+    /** 26 was the booklet's number; the party is 23. */
+    private static String fix(String s) {
+        if (s == null) return "";
+        return s.replace("26 ", "23 ").replace("26\u0d2a", "23\u0d2a").replace("26-", "23-");
+    }
+
     public static boolean has(Context c, String planId) {
         for (Model.Trip t : Store.get(c).trips()) if (planId.equals(t.planId)) return true;
         return false;
@@ -43,6 +85,16 @@ public class Template {
     }
 
     public static Model.Trip importAsset(Context c, String asset) {
+        Model.Trip t = readAsset(c, asset);
+        if (t == null) return null;
+        Store s = Store.get(c);
+        s.trips().add(t);
+        s.save();
+        return t;
+    }
+
+    /** Parse the bundled plan without touching the store. */
+    public static Model.Trip readAsset(Context c, String asset) {
         try {
             InputStream in = c.getAssets().open(asset);
             ByteArrayOutputStream bos = new ByteArrayOutputStream();
@@ -59,6 +111,7 @@ public class Template {
             t.currency = o.optString("currency", "INR");
             t.createdAt = System.currentTimeMillis();
             t.planId = o.getString("id");
+            t.partySize = o.optInt("party");
             t.startDate = parseDate(o.optString("start", ""));
             t.endDate = parseDate(o.optString("end", ""));
 
@@ -88,9 +141,6 @@ public class Template {
                     t.planItems.add(item);
                 }
             }
-            Store s = Store.get(c);
-            s.trips().add(t);
-            s.save();
             return t;
         } catch (Exception e) {
             return null;

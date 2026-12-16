@@ -67,6 +67,9 @@ public class PlanActivity extends AppCompatActivity {
             container.addView(body("No itinerary for this trip. The Thrikkakara trip ships with its plan; a trip you make yourself does not.", 15f, false));
             return;
         }
+        if (trip.partySize > 0) {
+            container.addView(body(trip.partySize + " travellers  ·  " + trip.planDays.size() + " days", 13f, true));
+        }
         for (Model.PlanDay d : trip.planDays) {
             if (filter != 0 && d.day != filter) continue;
             addDayHeader(d);

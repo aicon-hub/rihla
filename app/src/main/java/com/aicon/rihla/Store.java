@@ -129,6 +129,7 @@ public class Store {
                 o.put("startDate", t.startDate); o.put("endDate", t.endDate);
                 o.put("lat", t.lat); o.put("lon", t.lon); o.put("geoName", t.geoName);
                 o.put("planId", t.planId); o.put("perHead", t.perHeadCents);
+                o.put("party", t.partySize);
                 JSONArray pd = new JSONArray();
                 for (Model.PlanDay d : t.planDays) {
                     pd.put(new JSONObject().put("day", d.day).put("label", d.label).put("route", d.route)
@@ -236,6 +237,7 @@ public class Store {
                 t.startDate = o.optLong("startDate"); t.endDate = o.optLong("endDate");
                 t.lat = o.optDouble("lat"); t.lon = o.optDouble("lon"); t.geoName = o.optString("geoName", "");
                 t.planId = o.optString("planId", ""); t.perHeadCents = o.optLong("perHead");
+                t.partySize = o.optInt("party");
                 JSONArray pd = o.optJSONArray("planDays");
                 if (pd != null) for (int k = 0; k < pd.length(); k++) {
                     JSONObject d = pd.getJSONObject(k);

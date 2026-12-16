@@ -53,6 +53,7 @@ public class TripActivity extends AppCompatActivity {
             sub += (sub.isEmpty() ? "" : " · ") + DateFormat.format("d MMM", trip.startDate)
                     + (trip.endDate > 0 ? " - " + DateFormat.format("d MMM", trip.endDate) : "");
         }
+        if (trip.partySize > 0) sub += (sub.isEmpty() ? "" : " · ") + trip.partySize + " travellers";
         if (!sub.isEmpty()) toolbar.setSubtitle(sub);
         toolbar.setNavigationOnClickListener(v -> finish());
         toolbar.inflateMenu(R.menu.menu_trip);
@@ -188,7 +189,10 @@ public class TripActivity extends AppCompatActivity {
         balancesContainer.addView(section("Collection"));
         int paidCount = 0;
         for (Model.Member m : trip.members) if (m.paid) paidCount++;
-        String collLine = paidCount + " of " + trip.members.size() + " paid in";
+        int expected = Math.max(trip.partySize, trip.members.size());
+        String collLine = paidCount + " of " + expected + " paid in";
+        if (trip.partySize > 0 && trip.members.size() < trip.partySize)
+            collLine += "  ·  " + trip.members.size() + " added of " + trip.partySize + " on the trip";
         if (trip.perHeadCents > 0) {
             collLine += "  ·  " + Money.fmt(trip.currency, trip.perHeadCents * paidCount)
                     + " of " + Money.fmt(trip.currency, trip.perHeadCents * trip.members.size());
